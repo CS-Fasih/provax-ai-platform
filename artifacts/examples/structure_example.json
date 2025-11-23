@@ -1,0 +1,69 @@
+{
+  "module": "STRUCTURE",
+  "vehicle_id": "EXAMPLE-STR-001",
+  "job_id": "example-structure-001",
+  "timestamp": "2025-11-21T11:47:08.261046Z",
+  "status": "done",
+  "summary": {
+    "global_VIS": 78.5,
+    "module_score": 78.5,
+    "verdict": "needs_repair",
+    "confidence": 0.89
+  },
+  "details": {
+    "segmentations": [
+      {
+        "label": "chassis_rail",
+        "bbox": [
+          100,
+          200,
+          150,
+          80
+        ],
+        "score": 0.92
+      },
+      {
+        "label": "rust_spot",
+        "bbox": [
+          450,
+          320,
+          60,
+          45
+        ],
+        "score": 0.85
+      }
+    ],
+    "findings": [
+      {
+        "code": "STR001",
+        "desc": "Rust spot detected on chassis rail",
+        "severity": "medium",
+        "confidence": 0.85,
+        "bbox": [
+          450,
+          320,
+          60,
+          45
+        ]
+      },
+      {
+        "code": "STR002",
+        "desc": "Minor dent on body panel",
+        "severity": "low",
+        "confidence": 0.78
+      }
+    ],
+    "extra": {
+      "num_detections": 2,
+      "anomaly_count": 2,
+      "severity_distribution": {
+        "rust_spot": 1,
+        "dent": 1
+      }
+    }
+  },
+  "report_pdf_url": "https://storage.example.com/reports/example-structure-001.pdf",
+  "report_qr_code_url": "https://storage.example.com/qr/example-structure-001.png",
+  "model_version": "v1.0.0",
+  "git_commit": "abc123def"
+}

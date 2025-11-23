@@ -1,0 +1,33 @@
+{
+  "module": "PAINT",
+  "vehicle_id": "EXAMPLE-PAINT-001",
+  "job_id": "example-paint-001",
+  "timestamp": "2025-11-21T11:47:08.261538Z",
+  "status": "done",
+  "summary": {
+    "global_VIS": 85.2,
+    "module_score": 85.2,
+    "verdict": "approved",
+    "confidence": 0.91
+  },
+  "details": {
+    "heatmap_url": "https://storage.example.com/heatmaps/example-paint-001.jpg",
+    "findings": [
+      {
+        "code": "PAINT001",
+        "desc": "Paint condition: original",
+        "severity": "info",
+        "confidence": 0.91
+      }
+    ],
+    "extra": {
+      "detected_condition": "original",
+      "detection_confidence": 0.91,
+      "base_score": 95
+    }
+  },
+  "report_pdf_url": "https://storage.example.com/reports/example-paint-001.pdf",
+  "report_qr_code_url": "https://storage.example.com/qr/example-paint-001.png",
+  "model_version": "v1.0.0",
+  "git_commit": "abc123def"
+}

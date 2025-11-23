@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #00ff00;
+        }
+        .test { margin: 10px 0; }
+        .pass { color: #00ff00; }
+        .fail { color: #ff0000; }
+        button {
+            background: #333;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            padding: 10px 20px;
+            cursor: pointer;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 PROVAX API Diagnostics</h1>
+    
+    <div id="results"></div>
+    
+    <button onclick="runTests()">Run Tests</button>
+    <button onclick="location.href='web_interface.html'">Open Main Interface</button>
+    
+    <script>
+        const API_URL = 'http://localhost:8000';
+        
+        function log(msg, isPass = true) {
+            const div = document.createElement('div');
+            div.className = `test ${isPass ? 'pass' : 'fail'}`;
+            div.innerHTML = `${isPass ? '✅' : '❌'} ${msg}`;
+            document.getElementById('results').appendChild(div);
+        }
+        
+        async function runTests() {
+            document.getElementById('results').innerHTML = '<h2>Running Tests...</h2>';
+            
+            // Test 1: Basic connection
+            log('Testing connection to ' + API_URL + '...');
+            try {
+                const response = await fetch(API_URL + '/');
+                if (response.ok) {
+                    const data = await response.json();
+                    log('Root endpoint responding: ' + JSON.stringify(data));
+                } else {
+                    log('Root endpoint error: ' + response.status, false);
+                }
+            } catch (e) {
+                log('Cannot connect to root endpoint: ' + e.message, false);
+            }
+            
+            // Test 2: Health check
+            log('Testing /health endpoint...');
+            try {
+                const response = await fetch(API_URL + '/health');
+                if (response.ok) {
+                    const data = await response.json();
+                    log('Health check passed: ' + JSON.stringify(data));
+                    log('Model loaded: ' + data.model_loaded);
+                } else {
+                    log('Health check failed: ' + response.status, false);
+                }
+            } catch (e) {
+                log('Health check error: ' + e.message, false);
+            }
+            
+            // Test 3: CORS headers
+            log('Testing CORS headers...');
+            try {
+                const response = await fetch(API_URL + '/health');
+                const cors = response.headers.get('access-control-allow-origin');
+                if (cors) {
+                    log('CORS enabled: ' + cors);
+                } else {
+                    log('CORS not configured', false);
+                }
+            } catch (e) {
+                log('CORS test error: ' + e.message, false);
+            }
+            
+            // Test 4: Create dummy file and test upload
+            log('Testing file upload...');
+            try {
+                // Create a simple test blob (1x1 red pixel PNG)
+                const base64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==';
+                const blob = await fetch('data:image/png;base64,' + base64).then(r => r.blob());
+                
+                const formData = new FormData();
+                formData.append('file', blob, 'test.png');
+                
+                const response = await fetch(API_URL + '/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log('Upload test passed: ' + JSON.stringify(data));
+                } else {
+                    const text = await response.text();
+                    log('Upload failed: ' + response.status + ' - ' + text, false);
+                }
+            } catch (e) {
+                log('Upload test error: ' + e.message, false);
+            }
+            
+            log('Tests complete!');
+        }
+        
+        // Auto-run tests on load
+        window.onload = () => runTests();
+    </script>
+</body>
+</html>

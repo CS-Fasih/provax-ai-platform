@@ -1,0 +1,53 @@
+{
+  "module": "INTERIOR",
+  "vehicle_id": "EXAMPLE-INT-001",
+  "job_id": "example-interior-001",
+  "timestamp": "2025-11-21T11:47:08.262133Z",
+  "status": "done",
+  "summary": {
+    "global_VIS": 88.0,
+    "module_score": 88.0,
+    "verdict": "approved",
+    "confidence": 0.86
+  },
+  "details": {
+    "checks": [
+      {
+        "item": "dashboard",
+        "status": "ok",
+        "confidence": 0.95
+      },
+      {
+        "item": "steering_wheel",
+        "status": "ok",
+        "confidence": 0.92
+      },
+      {
+        "item": "seats_front",
+        "status": "ok",
+        "confidence": 0.88
+      },
+      {
+        "item": "headlight",
+        "status": "ok",
+        "confidence": 0.9
+      },
+      {
+        "item": "taillight",
+        "status": "fault",
+        "notes": "Dim light detected",
+        "confidence": 0.75
+      }
+    ],
+    "extra": {
+      "total_items": 5,
+      "ok_count": 4,
+      "fault_count": 1,
+      "missing_count": 0
+    }
+  },
+  "report_pdf_url": "https://storage.example.com/reports/example-interior-001.pdf",
+  "report_qr_code_url": "https://storage.example.com/qr/example-interior-001.png",
+  "model_version": "v1.0.0",
+  "git_commit": "abc123def"
+}

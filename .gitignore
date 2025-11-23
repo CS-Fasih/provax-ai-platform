@@ -1,0 +1,96 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+venv311/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+*.cover
+
+# Models & Data (large files)
+*.pt
+!yolov8*.pt
+best.pt
+models/*/weights/*.pth
+models/*/weights/*.onnx
+data/real_datasets/
+data/*/synthetic/
+annotations/*.json
+*.h5
+*.pkl
+
+# Artifacts
+artifacts/reports/*.pdf
+artifacts/qr_codes/*.png
+artifacts/examples/*.pdf
+artifacts/examples/*.png
+
+# Logs
+*.log
+nohup.out
+api_server.log
+api.log
+setup_log.txt
+logs/
+mlruns/
+runs/
+.mlflow/
+
+# Environment
+.env
+.env.local
+
+# Docker
+*.tar
+
+# MacOS
+.DS_Store
+
+# Temporary
+/tmp/
+*.tmp
+*.bak
+
+# DVC
+.dvc/
+*.dvc
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# System
+Thumbs.db

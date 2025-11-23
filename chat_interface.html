@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROVAX AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #f7f7f8;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e5e5;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #202123;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .message {
+            margin-bottom: 24px;
+            display: flex;
+            gap: 16px;
+        }
+
+        .user-message {
+            justify-content: flex-end;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .user-avatar {
+            background: #5436da;
+            color: white;
+        }
+
+        .ai-avatar {
+            background: #19c37d;
+            color: white;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+
+        .user-message .message-content {
+            background: #5436da;
+            color: white;
+        }
+
+        .ai-message .message-content {
+            background: white;
+            color: #202123;
+            border: 1px solid #e5e5e5;
+        }
+
+        .input-container {
+            background: white;
+            border-top: 1px solid #e5e5e5;
+            padding: 16px 24px;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            background: #f9f9f9;
+            border: 1px solid #e5e5e5;
+            border-radius: 12px;
+            padding: 8px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+        }
+
+        .upload-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: none;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: background 0.2s;
+        }
+
+        .upload-btn:hover {
+            background: #e5e5e5;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        #userInput {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+            max-height: 200px;
+        }
+
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: none;
+            background: #5436da;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            background: #4429c4;
+        }
+
+        .send-btn:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+
+        .typing-indicator {
+            display: none;
+            gap: 4px;
+            padding: 12px 16px;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #9ca3af;
+            animation: typing 1.4s infinite;
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .image-preview {
+            max-width: 300px;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        .result-image {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .detection-card {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        .detection-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .detection-item:last-child {
+            border-bottom: none;
+        }
+
+        .confidence-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .high-conf {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .med-conf {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .low-conf {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+        }
+
+        .welcome-message h2 {
+            font-size: 24px;
+            margin-bottom: 12px;
+            color: #202123;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .quick-action {
+            background: white;
+            border: 1px solid #e5e5e5;
+            padding: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-action:hover {
+            border-color: #5436da;
+            transform: translateY(-2px);
+        }
+
+        .quick-action-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .quick-action-title {
+            font-weight: 600;
+            color: #202123;
+            margin-bottom: 4px;
+        }
+
+        .quick-action-desc {
+            font-size: 13px;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="avatar ai-avatar">🚗</div>
+        <h1>PROVAX Vehicle Detection AI</h1>
+    </div>
+
+    <div class="chat-container" id="chatContainer">
+        <div class="welcome-message" id="welcomeMessage">
+            <h2>👋 Hello! I'm your PROVAX AI Assistant</h2>
+            <p>Upload a vehicle image and I'll detect and analyze it for you.</p>
+            
+            <div class="quick-actions">
+                <div class="quick-action" onclick="showExample('upload')">
+                    <div class="quick-action-icon">📤</div>
+                    <div class="quick-action-title">Upload Image</div>
+                    <div class="quick-action-desc">Detect vehicles in your photo</div>
+                </div>
+                <div class="quick-action" onclick="showExample('sample')">
+                    <div class="quick-action-icon">🖼️</div>
+                    <div class="quick-action-title">Try Sample</div>
+                    <div class="quick-action-desc">Test with example images</div>
+                </div>
+                <div class="quick-action" onclick="showExample('help')">
+                    <div class="quick-action-icon">❓</div>
+                    <div class="quick-action-title">How it Works</div>
+                    <div class="quick-action-desc">Learn about the AI model</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="input-container">
+        <div class="input-wrapper">
+            <div class="file-input-wrapper">
+                <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                    📎
+                </button>
+                <input type="file" id="fileInput" accept="image/*">
+            </div>
+            <textarea 
+                id="userInput" 
+                placeholder="Type your message or upload an image..."
+                rows="1"
+            ></textarea>
+            <button class="send-btn" id="sendBtn">
+                ➤
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        let selectedFile = null;
+
+        // Auto-resize textarea
+        document.getElementById('userInput').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+        });
+
+        // Handle Enter key
+        document.getElementById('userInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // File selection
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                selectedFile = file;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    addUserMessage('Analyze this vehicle image', e.target.result);
+                    detectVehicles(file, e.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Send button
+        document.getElementById('sendBtn').addEventListener('click', sendMessage);
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addUserMessage(message);
+                input.value = '';
+                input.style.height = 'auto';
+                handleUserMessage(message);
+            }
+        }
+
+        function addUserMessage(text, imageUrl = null) {
+            hideWelcome();
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user-message';
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    ${text}
+                    ${imageUrl ? `<img src="${imageUrl}" class="image-preview">` : ''}
+                </div>
+                <div class="avatar user-avatar">👤</div>
+            `;
+            chatContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function addAIMessage(text, html = null) {
+            hideWelcome();
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai-message';
+            messageDiv.innerHTML = `
+                <div class="avatar ai-avatar">🤖</div>
+                <div class="message-content">
+                    ${html || text}
+                </div>
+            `;
+            chatContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function showTyping() {
+            const chatContainer = document.getElementById('chatContainer');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai-message';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="avatar ai-avatar">🤖</div>
+                <div class="typing-indicator active">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            `;
+            chatContainer.appendChild(typingDiv);
+            scrollToBottom();
+        }
+
+        function hideTyping() {
+            const typing = document.getElementById('typingIndicator');
+            if (typing) typing.remove();
+        }
+
+        function hideWelcome() {
+            document.getElementById('welcomeMessage').style.display = 'none';
+        }
+
+        function scrollToBottom() {
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        async function detectVehicles(file, imageUrl) {
+            showTyping();
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch(`${API_URL}/predict`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                hideTyping();
+
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayResults(data, imageUrl);
+            } catch (error) {
+                hideTyping();
+                addAIMessage(`❌ I couldn't analyze the image. ${error.message}\n\nMake sure the API server is running. You can start it with:\n\n<code>./restart_api.sh</code>`);
+            }
+        }
+
+        function displayResults(data, imageUrl) {
+            const detections = data.detections || [];
+            
+            if (detections.length === 0) {
+                const noDetectionResponses = [
+                    `Hmm, I looked carefully but didn't spot any vehicles in this image. 🔍\n\nThis could mean:\n• There aren't any vehicles (or they're very hard to see)\n• My training data didn't include similar images\n• The vehicles are at unusual angles or partially hidden\n\nRemember, I was trained on 500 images, so I might miss some tricky cases. Want to try another image?`,
+                    `I analyzed your image but couldn't confidently identify any vehicles. 🤔\n\nA few possibilities:\n• The image might not have vehicles\n• They could be too small or far away\n• Unusual lighting or angles\n• My 35% accuracy means I sometimes miss things\n\nTry uploading a different image with clearer vehicles - I'll do my best!`,
+                    `No vehicles detected in this one! 👀\n\nDon't worry - this happens when:\n• Images don't contain vehicles\n• Vehicles are obscured or at odd angles\n• My training didn't cover similar scenarios\n\nI work best with clear, side-view shots of vehicles. Want to try another image?`
+                ];
+                addAIMessage(noDetectionResponses[Math.floor(Math.random() * noDetectionResponses.length)]);
+                return;
+            }
+
+            // Generate dynamic response based on detections
+            let intro = '';
+            const vehicleTypes = [...new Set(detections.map(d => d.class))];
+            const avgConf = detections.reduce((sum, d) => sum + d.confidence, 0) / detections.length;
+            
+            if (detections.length === 1) {
+                if (avgConf > 0.5) {
+                    intro = `Great! I spotted a <strong>${detections[0].class}</strong> in your image! ✅`;
+                } else {
+                    intro = `I think I see a <strong>${detections[0].class}</strong> here, though I'm not super confident. 🤔`;
+                }
+            } else if (detections.length === 2) {
+                intro = `Nice! I detected <strong>2 vehicles</strong> - ${vehicleTypes.map(v => 'a ' + v).join(' and ')}! 🚗🚗`;
+            } else {
+                intro = `Wow! Found <strong>${detections.length} vehicles</strong> in this image! `;
+                if (vehicleTypes.length === 1) {
+                    intro += `They're all ${vehicleTypes[0]}s. 🚗`;
+                } else {
+                    intro += `A mix of ${vehicleTypes.slice(0, -1).join(', ')} and ${vehicleTypes[vehicleTypes.length - 1]}s! 🚙`;
+                }
+            }
+
+            let html = `<p>${intro}</p>`;
+            
+            html += '<div class="detection-card">';
+            detections.forEach((det, i) => {
+                const conf = (det.confidence * 100).toFixed(1);
+                let confClass = 'low-conf';
+                if (det.confidence > 0.7) confClass = 'high-conf';
+                else if (det.confidence > 0.3) confClass = 'med-conf';
+                
+                const emoji = det.class === 'car' ? '🚗' : det.class === 'truck' ? '🚚' : 
+                             det.class === 'bus' ? '🚌' : det.class === 'motorcycle' ? '🏍️' : '🚲';
+                
+                html += `
+                    <div class="detection-item">
+                        <span>${emoji} <strong>${det.class.charAt(0).toUpperCase() + det.class.slice(1)}</strong></span>
+                        <span class="confidence-badge ${confClass}">${conf}%</span>
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            // Add contextual commentary
+            if (avgConf > 0.6) {
+                html += `<p style="margin-top: 12px;">I'm pretty confident about these detections! The images were clear and similar to my training data. 👍</p>`;
+            } else if (avgConf > 0.3) {
+                html += `<p style="margin-top: 12px;">Moderate confidence on these - they're probably correct but there's some uncertainty. 🤷</p>`;
+            } else {
+                html += `<p style="margin-top: 12px; font-size: 14px; color: #6b7280;">💡 Low confidence scores here. I detected something vehicle-like, but I'm not very certain. Remember, I was trained on only 500 images - with more training, I'd be much more accurate!</p>`;
+            }
+            
+            // Add engaging follow-up
+            const followups = [
+                "\n\nWant to analyze another image? Just upload it! 📸",
+                "\n\nCurious about how I work? Just ask me! 🤖",
+                "\n\nHave more images to test? I'm ready! 🚗",
+            ];
+            html += followups[Math.floor(Math.random() * followups.length)];
+
+            addAIMessage('', html);
+        }
+
+        async function handleUserMessage(message) {
+            showTyping();
+            
+            // Simulate thinking time for natural feel
+            await new Promise(resolve => setTimeout(resolve, 500 + Math.random() * 1000));
+            
+            hideTyping();
+            
+            const lower = message.toLowerCase();
+            
+            // Greetings
+            if (lower.match(/\b(hello|hi|hey|greetings)\b/)) {
+                const responses = [
+                    "👋 Hey there! I'm your PROVAX AI assistant. I can detect vehicles in images - just upload one and I'll tell you what I see!",
+                    "Hello! 🚗 Ready to analyze some vehicles? Upload an image and I'll identify any cars, trucks, buses, motorcycles, or bicycles in it!",
+                    "Hi! I'm powered by YOLOv8 and trained to spot vehicles. Send me a photo and let's see what's in it!"
+                ];
+                addAIMessage(responses[Math.floor(Math.random() * responses.length)]);
+            }
+            // Help/How questions
+            else if (lower.match(/\b(help|how|what can you|capabilities|what do you)\b/)) {
+                addAIMessage(`I'm an AI vehicle detection system! Here's what I can do:\n\n🔍 <strong>Detect vehicles</strong> - I can identify:\n   • Cars 🚗\n   • Trucks 🚚\n   • Buses 🚌\n   • Motorcycles 🏍️\n   • Bicycles 🚲\n\n📊 <strong>Provide analysis</strong> - I'll show:\n   • What vehicles are in your image\n   • Confidence scores for each detection\n   • Number of vehicles found\n\n💡 <strong>How to use me:</strong>\n   1. Click the 📎 button\n   2. Upload a vehicle photo\n   3. I'll analyze it instantly!\n\nJust upload an image and I'll get to work!`);
+            }
+            // About the model
+            else if (lower.match(/\b(trained|model|accuracy|performance|yolo)\b/)) {
+                addAIMessage(`🧠 <strong>About My AI Model:</strong>\n\nI'm built on YOLOv8 (You Only Look Once), a state-of-the-art object detection model.\n\n<strong>Training Details:</strong>\n• Trained on 500 COCO vehicle images\n• 50 training epochs on GPU\n• Current accuracy: ~35% mAP50\n• Can detect 5 vehicle types\n\n<strong>Why the accuracy is moderate:</strong>\nI was trained on a relatively small dataset (500 images) as a proof of concept. With more training data (1000+ images) and longer training, my accuracy would improve to 60-70%.\n\n<strong>Still useful for:</strong>\n• Testing vehicle detection systems\n• Demonstrating AI capabilities\n• Identifying obvious vehicles in clear images\n\nWant to see me in action? Upload a vehicle photo!`);
+            }
+            // Confidence/accuracy questions
+            else if (lower.match(/\b(confidence|sure|certain|accurate)\b/)) {
+                addAIMessage(`About my confidence scores:\n\n🟢 <strong>High (>70%)</strong> - Very confident, almost certainly correct\n🟡 <strong>Medium (30-70%)</strong> - Fairly confident, likely correct\n🔴 <strong>Low (<30%)</strong> - Uncertain, needs verification\n\nMy confidence depends on:\n• Image clarity and lighting\n• Vehicle visibility and angle\n• How similar it is to my training data\n\nBecause I was trained on limited data, you might see lower confidence scores than commercial systems. But I still work! Try uploading an image and see.`);
+            }
+            // Sample/test questions
+            else if (lower.match(/\b(sample|example|test|demo|try)\b/)) {
+                addAIMessage(`Want to test me? Here's how:\n\n<strong>Option 1: Use Sample Images</strong>\nI have test images in:\n<code>data/real_datasets/coco_vehicles/val2017/</code>\n\nGood ones to try:\n• <code>000000435081.jpg</code> - Contains truck + motorcycle\n• <code>000000113720.jpg</code> - Contains a bus\n\nJust click 📎 and navigate to that folder!\n\n<strong>Option 2: Use Your Own</strong>\nUpload any photo with vehicles - from your phone, downloads, anywhere!\n\nI work best with:\n✓ Clear, well-lit images\n✓ Vehicles visible from the side or front\n✓ Not too much clutter\n\nReady to try? Upload an image!`);
+            }
+            // Upload/analyze requests
+            else if (lower.match(/\b(upload|analyze|detect|check|scan|look)\b/)) {
+                addAIMessage(`I'm ready to analyze! 🔍\n\nJust click the 📎 button below and select an image containing vehicles.\n\nI'll identify any cars, trucks, buses, motorcycles, or bicycles in it and tell you what I found!\n\nNote: Make sure the image has clear, visible vehicles for best results.`);
+            }
+            // Improvement questions
+            else if (lower.match(/\b(improve|better|train|upgrade)\b/)) {
+                addAIMessage(`Want to make me more accurate? Here's how:\n\n<strong>1. More Training Data</strong>\nRetrain me with 1000+ images instead of 500\n→ Expected improvement: 45-55% accuracy\n\n<strong>2. Longer Training</strong>\nTrain for 100+ epochs instead of 50\n→ Expected improvement: 40-45% accuracy\n\n<strong>3. Full Dataset</strong>\nUse the complete COCO dataset (118K images)\n→ Expected improvement: 60-70% accuracy\n→ Takes 4-6 hours on GPU\n\n<strong>4. Fine-tuning</strong>\n• Add domain-specific data (damaged vehicles, specific angles)\n• Adjust hyperparameters\n• Use data augmentation\n\nCheck <code>HOW_TO_USE_MODEL.md</code> for detailed instructions!\n\nBut even now, I work pretty well for testing. Upload an image and see!`);
+            }
+            // Thank you
+            else if (lower.match(/\b(thank|thanks|thx)\b/)) {
+                const responses = [
+                    "You're welcome! Happy to help! 😊 Upload another image anytime!",
+                    "No problem! Let me know if you need anything else! 🚗",
+                    "Glad I could help! Feel free to test me with more images! 👍"
+                ];
+                addAIMessage(responses[Math.floor(Math.random() * responses.length)]);
+            }
+            // Goodbye
+            else if (lower.match(/\b(bye|goodbye|see you|later)\b/)) {
+                addAIMessage("👋 Goodbye! Come back anytime you need vehicle detection. Drive safe! 🚗");
+            }
+            // What questions
+            else if (lower.match(/^what /)) {
+                addAIMessage(`I'm a vehicle detection AI! I can identify cars, trucks, buses, motorcycles, and bicycles in images.\n\nWhat would you like to know?\n• How I work\n• My accuracy and capabilities\n• How to use me\n• How to improve my performance\n\nOr just upload an image and I'll show you what I can do!`);
+            }
+            // Can you questions
+            else if (lower.match(/^can you /)) {
+                if (lower.includes('detect')) {
+                    addAIMessage(`Yes! I can detect these vehicles:\n\n🚗 Cars\n🚚 Trucks\n🚌 Buses\n🏍️ Motorcycles\n🚲 Bicycles\n\nJust upload an image and I'll find them for you! I'll also tell you my confidence level for each detection.`);
+                } else {
+                    addAIMessage(`I specialize in vehicle detection! While I can't do everything, I'm really good at:\n\n✓ Identifying vehicles in images\n✓ Counting how many vehicles are present\n✓ Providing confidence scores\n✓ Explaining how I work\n\nIs there something specific you'd like me to help with?`);
+                }
+            }
+            // Generic responses
+            else {
+                const responses = [
+                    "I'm here to detect vehicles in images! Upload a photo using the 📎 button and I'll analyze it for you. Would you like to know more about how I work?",
+                    "Interesting question! My main skill is vehicle detection. Want to test me? Just upload an image with some vehicles and I'll identify them!",
+                    "I'm not sure I understand that question, but I'm great at detecting vehicles! Upload an image and let me show you what I can do! 🚗",
+                    "Hmm, I'm specialized in vehicle detection rather than general conversation. But I'd love to analyze any vehicle images you have! Click 📎 to upload one.",
+                ];
+                addAIMessage(responses[Math.floor(Math.random() * responses.length)]);
+            }
+        }
+
+        function showExample(type) {
+            hideWelcome();
+            
+            if (type === 'upload') {
+                document.getElementById('fileInput').click();
+            } else if (type === 'sample') {
+                addAIMessage(`To test with sample images:\n\n1. Find sample images in: <code>data/real_datasets/coco_vehicles/val2017/</code>\n2. Click the 📎 button to upload\n3. I'll analyze it and show you what vehicles I detect!\n\nGood test images:\n• <code>000000435081.jpg</code> - has truck + motorcycle\n• <code>000000113720.jpg</code> - has a bus`);
+            } else if (type === 'help') {
+                addAIMessage(`🚗 <strong>How I Work:</strong>\n\nI use a YOLOv8 AI model trained to detect 5 types of vehicles:\n• 🚗 Cars\n• 🚚 Trucks\n• 🚌 Buses\n• 🏍️ Motorcycles\n• 🚲 Bicycles\n\n<strong>To use me:</strong>\n1. Click the 📎 button\n2. Upload a vehicle photo\n3. I'll analyze it and tell you what I found!\n\n<strong>Current Performance:</strong>\n• Accuracy: ~35% (trained on 500 images)\n• Can be improved with more training data`);
+            }
+        }
+
+        // Check API on load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch(`${API_URL}/health`, {
+                    signal: AbortSignal.timeout(3000)
+                });
+                if (response.ok) {
+                    console.log('✅ API connected');
+                }
+            } catch (error) {
+                setTimeout(() => {
+                    addAIMessage(`⚠️ <strong>API Server Not Running</strong>\n\nI need the API server to analyze images. Please start it:\n\n<code>./restart_api.sh</code>\n\nOr manually:\n<code>cd /home/muhammad-fasih/Downloads/PROVAX\nsource venv311/bin/activate\npython3 services/structure_ai/main_yolo.py</code>`);
+                }, 500);
+            }
+        });
+    </script>
+</body>
+</html>

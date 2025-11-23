@@ -1,0 +1,52 @@
+{
+  "module": "GLASS",
+  "vehicle_id": "EXAMPLE-GLASS-001",
+  "job_id": "example-glass-001",
+  "timestamp": "2025-11-21T11:47:08.261848Z",
+  "status": "done",
+  "summary": {
+    "global_VIS": 92.0,
+    "module_score": 92.0,
+    "verdict": "approved",
+    "confidence": 0.88
+  },
+  "details": {
+    "segmentations": [
+      {
+        "label": "microcrack",
+        "bbox": [
+          320,
+          180,
+          15,
+          8
+        ],
+        "score": 0.75
+      }
+    ],
+    "findings": [
+      {
+        "code": "GLS001",
+        "desc": "Microcrack detected",
+        "severity": "low",
+        "confidence": 0.75,
+        "bbox": [
+          320,
+          180,
+          15,
+          8
+        ]
+      }
+    ],
+    "extra": {
+      "num_defects": 1,
+      "severity": "low",
+      "defect_distribution": {
+        "microcrack": 1
+      }
+    }
+  },
+  "report_pdf_url": "https://storage.example.com/reports/example-glass-001.pdf",
+  "report_qr_code_url": "https://storage.example.com/qr/example-glass-001.png",
+  "model_version": "v1.0.0",
+  "git_commit": "abc123def"
+}

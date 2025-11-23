@@ -1,0 +1,170 @@
+services:
+  # Storage Service (MinIO - S3 compatible)
+  minio:
+    image: minio/minio:latest
+    container_name: provax-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    networks:
+      - provax-network
+
+  # Message Queue (Redis)
+  redis:
+    image: redis:7-alpine
+    container_name: provax-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - provax-network
+
+  # Structural AI Service
+  structure-ai:
+    build:
+      context: .
+      dockerfile: services/structure_ai/Dockerfile
+    container_name: provax-structure-ai
+    ports:
+      - "8000:8000"
+    environment:
+      - MODULE_NAME=structure
+      - REDIS_URL=redis://redis:6379
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+      - MODEL_PATH=/app/models/structure/weights
+      - API_TOKEN=devtoken
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./models/structure:/app/models/structure:ro
+      - ./artifacts:/app/artifacts
+    depends_on:
+      - redis
+      - minio
+    networks:
+      - provax-network
+    # GPU support disabled - using CPU-only PyTorch
+
+  # Paint AI Service
+  paint-ai:
+    build:
+      context: .
+      dockerfile: services/paint_ai/Dockerfile
+    container_name: provax-paint-ai
+    ports:
+      - "8001:8000"
+    environment:
+      - MODULE_NAME=paint
+      - REDIS_URL=redis://redis:6379
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+      - MODEL_PATH=/app/models/paint/weights
+      - API_TOKEN=devtoken
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./models/paint:/app/models/paint:ro
+      - ./artifacts:/app/artifacts
+    depends_on:
+      - redis
+      - minio
+    networks:
+      - provax-network
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  # Glass AI Service
+  glass-ai:
+    build:
+      context: .
+      dockerfile: services/glass_ai/Dockerfile
+    container_name: provax-glass-ai
+    ports:
+      - "8002:8000"
+    environment:
+      - MODULE_NAME=glass
+      - REDIS_URL=redis://redis:6379
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+      - MODEL_PATH=/app/models/glass/weights
+      - API_TOKEN=devtoken
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./models/glass:/app/models/glass:ro
+      - ./artifacts:/app/artifacts
+    depends_on:
+      - redis
+      - minio
+    networks:
+      - provax-network
+
+  # Interior AI Service
+  interior-ai:
+    build:
+      context: .
+      dockerfile: services/interior_ai/Dockerfile
+    container_name: provax-interior-ai
+    ports:
+      - "8003:8000"
+    environment:
+      - MODULE_NAME=interior
+      - REDIS_URL=redis://redis:6379
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+      - MODEL_PATH=/app/models/interior/weights
+      - API_TOKEN=devtoken
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./models/interior:/app/models/interior:ro
+      - ./artifacts:/app/artifacts
+    depends_on:
+      - redis
+      - minio
+    networks:
+      - provax-network
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  # MLflow Tracking Server (optional for experiment tracking)
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:latest
+    container_name: provax-mlflow
+    ports:
+      - "5000:5000"
+    environment:
+      - BACKEND_STORE_URI=/mlflow/mlruns
+      - DEFAULT_ARTIFACT_ROOT=/mlflow/artifacts
+    volumes:
+      - mlflow_data:/mlflow
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri /mlflow/mlruns --default-artifact-root /mlflow/artifacts
+    networks:
+      - provax-network
+
+volumes:
+  minio_data:
+  redis_data:
+  mlflow_data:
+
+networks:
+  provax-network:
+    driver: bridge
